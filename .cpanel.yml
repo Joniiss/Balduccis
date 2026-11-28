@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH="$HOME/public_html/"
+    - /bin/cp -R *.html *.css *.js *.png *.jpeg Fotos/*.png Fotos/*.jpg "$DEPLOYPATH"
