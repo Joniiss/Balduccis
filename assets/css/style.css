@@ -3,6 +3,10 @@
     --page: #fbf7f0;
     --surface: #fffdf9;
     --surface-muted: #f3eadc;
+    --nav-surface: #f1e5d3;
+    --paper-grain:
+        repeating-linear-gradient(0deg, rgba(137, 80, 34, 0.035) 0px, rgba(137, 80, 34, 0.035) 1px, transparent 1px, transparent 5px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.4) 0px, rgba(255, 255, 255, 0.4) 1px, transparent 1px, transparent 5px);
     --ink: #38291f;
     --ink-muted: #756558;
     --brand: #bd6d2d;
@@ -26,7 +30,9 @@ html{
 body{
     min-height: 100vh;
     overflow-x: hidden;
-    background: var(--page);
+    background-color: var(--page);
+    background-image: var(--paper-grain);
+    background-size: 5px 5px;
     color: var(--ink);
     font-family: "Segoe UI", Arial, sans-serif;
     line-height: 1.5;
@@ -52,7 +58,7 @@ header{
     top: 0;
     width: 100%;
     height: 78px;
-    background: var(--surface);
+    background: var(--nav-surface);
     box-shadow: 0 3px 16px rgba(65, 43, 25, 0.1);
 }
 
@@ -63,7 +69,9 @@ header{
     justify-content: space-between;
     gap: 1rem;
     padding: 0 clamp(1rem, 4vw, 3rem);
-    background: var(--surface);
+    background-color: var(--nav-surface);
+    background-image: var(--paper-grain);
+    background-size: 5px 5px;
 }
 
 .imglogo{
@@ -619,7 +627,9 @@ p.valorPromo{
         gap: 5px;
         border: 1px solid var(--border);
         border-radius: 12px;
-        background: var(--surface);
+        background-color: var(--nav-surface);
+        background-image: var(--paper-grain);
+        background-size: 5px 5px;
         cursor: pointer;
     }
 
@@ -659,7 +669,9 @@ p.valorPromo{
         flex-direction: column;
         overflow-x: hidden;
         overflow-y: auto;
-        background: var(--surface);
+        background-color: var(--nav-surface);
+        background-image: var(--paper-grain);
+        background-size: 5px 5px;
         box-shadow: 0 12px 24px rgba(65, 43, 25, 0.12);
         transform: translateX(100%);
         visibility: hidden;
