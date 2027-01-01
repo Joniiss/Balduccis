@@ -1,0 +1,48 @@
+{
+  "pageNote": {
+    "title": "Tortas tamanho família",
+    "description": "25 cm de diâmetro"
+  },
+  "sections": [
+    {
+      "products": [
+        {"id":"holandesa","title":"Holandesa","image":"/assets/images/Fotos/Holandesa.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"cheesecake-frutas-vermelhas","title":"Cheesecake de frutas vermelhas","image":"/assets/images/Fotos/Cheesecake_Frutas_Vermelhas.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"cheesecake-pistache-morango","title":"Cheesecake de pistache com geleia de morango","image":"/assets/images/Fotos/Cheesecake_Pistache_Morango.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"cheesecake-maracuja","title":"Cheesecake de Maracujá","image":"/assets/images/Fotos/Cheesecake_MaracujáRaw.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"cheesecake-goiabada","title":"Cheesecake de Goiabada","image":"/assets/images/Fotos/Cheesecake_Goiabada.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"cheesecake-doce-de-leite","title":"Cheesecake de Doce de Leite","image":"/assets/images/Fotos/Cheesecake_Doce_De_Leite.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"limao-suica","title":"Limão Suíça","image":"/assets/images/Fotos/Suiça_De_Limão.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"maracuja-suica","title":"Maracujá Suíça","image":"/assets/images/Fotos/Suiça_De_Maracujá.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"morango-suica","title":"Morango Suíça","image":"/assets/images/Fotos/Suiça_De_Morango.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"tiramissu","title":"Tiramissu","image":"/assets/images/Fotos/Tiramissu.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"alema","title":"Alemã","image":"/assets/images/Fotos/AlemaRaw.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"limao","title":"Limão","image":"/assets/images/Fotos/Limão.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"limao-chocolate","title":"Limão com Chocolate","image":"/assets/images/Fotos/Limão_Com_Chocolate.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"maracuja","title":"Maracujá","image":"/assets/images/Fotos/Maracujá.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"maracuja-chocolate","title":"Maracujá com Chocolate","image":"/assets/images/Fotos/Maracujá_Com_ChocolateRaw.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"banoffee","title":"Banoffee","image":"/assets/images/Fotos/Banoffee.png","available":true,"visible":true,"price":"R$ 98,00"},
+        {"id":"ferrero-rocher","title":"Ferrero Rocher","image":"/assets/images/Fotos/Ferrero_Rocher.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"alpino","title":"Alpino","image":"/assets/images/Fotos/AlpinoRaw.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"chocolate-meio-amargo","title":"Chocolate Meio Amargo","image":"/assets/images/Fotos/Chocolate_Meio_Amargo.jpg","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"brownie","title":"Brownie","image":"/assets/images/Fotos/Brownie.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"cacau-com-nutella","title":"Cacau com Nutella","image":"/assets/images/Fotos/Cacau_Com_Nutella.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"ninho-com-nutella","title":"Ninho com Nutella","image":"/assets/images/Fotos/Ninho_Com_Nutella.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"ninho-frutas-vermelhas","title":"Ninho com Frutas Vermelhas","image":"/assets/images/Fotos/Ninho_Frutas_Vermelhas.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"ninho","title":"Ninho","image":"/assets/images/Fotos/Ninho.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"pistache","title":"Pistache","image":"/assets/images/Fotos/Pistache.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"rafaello","title":"Rafaello","image":"/assets/images/Fotos/PrestígioRaw.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"morango","title":"Morango","image":"/assets/images/Fotos/MorangoRaw.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"maca","title":"Maçã","image":"/assets/images/Fotos/MaçãRaw.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"uva","title":"Uva Thompson ou Cripson","image":"/assets/images/Fotos/UvaRaw.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"uva-morango","title":"1/2 Uva Thompson 1/2 Morango","image":"/assets/images/Fotos/Meio_Uva_E_MorangoRaw.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"pessego","title":"Pêssego","image":"/assets/images/Fotos/PêssegoRaw.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"nozes","title":"Nozes","image":"/assets/images/Fotos/Nozes.png","available":true,"visible":true,"price":"R$ 98,00"},
+        {"id":"confete","title":"Confete","image":"/assets/images/Fotos/Confete.png","available":false,"visible":true,"price":"R$ 88,00"},
+        {"id":"entremet","title":"Entremet","image":"/assets/images/Fotos/EntremetRaw.png","available":false,"visible":true,"price":"R$ 98,00"},
+        {"id":"crocante","title":"Crocante","image":"/assets/images/Fotos/Pé_De_Moleque.png","available":true,"visible":true,"price":"R$ 88,00"},
+        {"id":"mini-tortas","title":"Mini Tortas","image":"/assets/images/Fotos/Mini_tortas.jpg","available":true,"visible":true,"price":"Em breve!"}
+      ]
+    }
+  ]
+}

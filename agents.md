@@ -1,0 +1,57 @@
+# Balduccis website rules
+
+## Purpose and scope
+
+- This is a static bakery website. Its main purpose is to show the products currently offered and their prices.
+- Preserve all existing product, pricing, description, seasonal notice, contact, and navigation information when changing the site.
+- Do not add features, change the site's purpose, or introduce new content or services without the owner's approval.
+- Keep the existing light, warm visual direction. Build mobile-first and retain a usable desktop layout.
+
+## Repository layout
+
+- Keep the web entry point at the repository root as `index.html`; place secondary HTML pages in `pages/`.
+- Keep product catalogs in `data/`, public styles/scripts/images in `assets/`, and non-deployed design archives in `archive/`.
+- Public links and resource paths start at the site root (for example, `/assets/images/...`). The cPanel document root is `public_html`.
+
+## Product catalog
+
+- Product data lives in the page-specific `data/catalogo-*.json` files. Do not duplicate catalog content in HTML or JavaScript.
+- Every product must have a unique `id`, `title`, `image`, and boolean `available` and `visible` values.
+- `visible` and `available` are independent:
+  - `visible: false` keeps the product in its JSON file but omits it from the website.
+  - `available: false` keeps the product visible and overlays its photo with the unavailable status.
+- Optional product fields are `imageAlt`, `description` (text lines), `price`, `previousPrice`, `details` (list entries), `notes`, and `variants`.
+- A variant can have a `label`, `details`, and `price`. Keep package sizes, quantities, flavor lists, conditions, and other notes with the relevant product or variant.
+- Store plain text in JSON, not HTML. The renderer uses `textContent`; do not insert catalog values as markup.
+- Store public images in `assets/images/` and match their spelling and capitalization exactly. The cPanel host may use a case-sensitive filesystem.
+- Seasonal notices are also stored in their page's catalog JSON.
+- To add a product, update only the appropriate JSON file and verify its image path, status, and rendered text.
+
+## Design and implementation
+
+- Reuse `assets/css/style.css` design tokens and existing responsive patterns; do not introduce a dark theme.
+- Use semantic HTML, accessible labels, keyboard-operable controls, and sufficient touch targets.
+- Keep product cards readable on small screens and preserve the full-photo unavailable overlay.
+- `assets/js/catalog-renderer.js` is the shared JSON renderer. Keep catalog validation and visible error handling; do not silently fall back to stale product markup.
+- Avoid adding dependencies or a server-side component. The published site must remain static.
+
+## URLs and publishing
+
+- Use the extension-free routes configured in `.htaccess`: `/tortasDoces`, `/tortasSalgadas`, `/kitFesta`, `/panificacao`, `/boloDaSemana`, `/promocaoDaSemana`, and `/comoChegar`. `/home` preserves the alternate home page.
+- Update internal links when adding or renaming pages. Keep redirects from existing `.html` addresses.
+- The routes require Apache `mod_rewrite`. Publish `index.html`, `.htaccess`, `pages/`, `data/`, and `assets/` through `.cpanel.yml`. Keep `archive/` out of the deployment.
+- Use `scripts/serve.ps1` to test the clean routes locally over HTTP; do not open HTML pages with `file://`.
+- Test JSON loading over HTTP; opening a page directly with `file://` does not support the catalog fetch.
+
+## Validation and preservation
+
+- Before editing, inspect the affected pages and current JSON; do not overwrite unrelated work.
+- Verify JSON syntax, required product fields, product and variant counts, image paths, visible/hidden behavior, and available/unavailable behavior.
+- Test each catalog page over HTTP, including mobile layout, images, clean routes, and old `.html` redirects.
+- Report validation failures explicitly. Do not claim deployment behavior has been verified without testing the hosted site.
+
+## Commit messages
+
+- Follow Conventional Commits, written entirely in English (for example, `feat(catalog): add seasonal products`).
+- Never mention agents in a commit subject or body.
+- Do not add co-author trailers or any other agent attribution.
