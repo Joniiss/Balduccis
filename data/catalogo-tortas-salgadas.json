@@ -1,0 +1,34 @@
+{
+  "pageNote": {
+    "title": "Tortas tamanho família",
+    "description": "25 cm de diâmetro"
+  },
+  "sections": [
+    {
+      "products": [
+        {"id":"frango","title":"Frango","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Frango desfiado, milho verde e azeitona."],"price":"R$ 83,00"},
+        {"id":"frango-catupiry","title":"Frango com Catupiry","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Frango desfiado, milho verde, azeitona e Catupiry."],"price":"R$ 83,00"},
+        {"id":"frango-creamcheese","title":"Frango com Creamcheese","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Frango desfiado, milho verde, azeitona e Creamcheese"],"price":"R$ 83,00"},
+        {"id":"frango-cheddar","title":"Frango com Cheddar","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Frango desfiado, milho verde, azeitona e Cheddar."],"price":"R$ 83,00"},
+        {"id":"frango-defumado","title":"Frango Defumado","image":"/assets/images/Fotos/Salgada.png","available":false,"visible":true,"description":["Frango defumado, creme de queijo, tomate, Catupiry."],"price":"R$ 98,00"},
+        {"id":"palmito","title":"Palmito","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Creme de palmito com azeitonas verdes."],"price":"R$ 83,00"},
+        {"id":"palmito-catupiry","title":"Palmito com Catupiry","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Creme de Palmito com azeitonas verdes e Catupiry."],"price":"R$ 93,00"},
+        {"id":"calabresa","title":"Calabresa","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Calabresa fatiada, molho de tomate, creme de queijo e Catupiry."],"price":"R$ 83,00"},
+        {"id":"hot-dog","title":"Hot Dog","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Salsichas, vinagrete, milho verde e Creme de mostarda."],"price":"R$ 83,00"},
+        {"id":"presunto-queijo","title":"Presunto e Queijo","image":"/assets/images/Fotos/Salgada.png","available":false,"visible":true,"description":["Creme de Presunto com queijo."],"price":"R$ 83,00"},
+        {"id":"presunto-defumado","title":"Presunto Defumado","image":"/assets/images/Fotos/Salgada.png","available":false,"visible":true,"description":["Presunto defumado, creme de queijo, tomate, Catupiry."],"price":"R$ 98,00"},
+        {"id":"creme-milho","title":"Creme de Milho","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Creme de milho verde e Catupiry."],"price":"R$ 93,00"},
+        {"id":"primavera","title":"Primavera","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Legumes, palmito, azeitona e Catupiry."],"price":"R$ 83,00"},
+        {"id":"pepperoni","title":"Pepperoni","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Pepperoni, creme de queijo, tomate, Catupiry."],"price":"R$ 98,00"},
+        {"id":"peito-peru","title":"Peito de Peru","image":"/assets/images/Fotos/Salgada.png","available":false,"visible":true,"description":["Peito de Peru, creme de queijo, tomate, Catupiry."],"price":"R$ 98,00"},
+        {"id":"lombo-canadense","title":"Lombo Canadense","image":"/assets/images/Fotos/Salgada.png","available":false,"visible":true,"description":["Lombinho, creme de queijo, tomate, Catupiry."],"price":"R$ 98,00"},
+        {"id":"bacalhau","title":"Bacalhau","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Bacalhau, palmito, azeitona verde e catupiry."],"price":"R$ 125,00"},
+        {"id":"carne-seca","title":"Carne Seca","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Carne Seca, abóbora e Catupiry."],"price":"R$ 115,00"},
+        {"id":"gorgonzola","title":"Gorgonzola","image":"/assets/images/Fotos/Salgada.png","available":false,"visible":true,"description":["Creme de gorgonzola com nozes e catupiry."],"price":"R$ 149,00"},
+        {"id":"salmao-creamcheese","title":"Salmão com Creamcheese","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Salmão e azeitona."],"price":"R$ 159,00"},
+        {"id":"camarao","title":"Camarão","image":"/assets/images/Fotos/Salgada.png","available":true,"visible":true,"description":["Camarão e azeitona verde."],"price":"R$ 179,00"},
+        {"id":"meio-a-meio","title":"Torta meio a meio","image":"/assets/images/Fotos/Salgada.png","available":false,"visible":true,"description":["Frango, Palmito, Calabresa, Presunto, Hotdog ou Primavera com Catupiry"],"price":"R$ 83,00"}
+      ]
+    }
+  ]
+}

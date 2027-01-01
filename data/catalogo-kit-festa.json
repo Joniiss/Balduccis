@@ -1,0 +1,261 @@
+{
+  "sections": [
+    {
+      "title": "PRODUTOS AVULSOS",
+      "layout": "kitfes",
+      "products": [
+        {
+          "id": "bolo-personalizado",
+          "title": "Bolo personalizado",
+          "image": "/assets/images/bolopers.jpeg",
+          "available": true,
+          "visible": true,
+          "description": [
+            "Também fazemos bolos personalizados sob encomenda!",
+            "Entre em contato para saber mais."
+          ]
+        },
+        {
+          "id": "red-velvet",
+          "title": "Red Velvet",
+          "image": "/assets/images/Fotos/Red_Velvet.png",
+          "available": false,
+          "visible": true,
+          "description": [
+            "Recheio de Creamchesse ou Leite Ninho Trufado"
+          ],
+          "variants": [
+            {
+              "label": "15/20 Pessoas",
+              "details": [
+                "20cm de Diâmetro",
+                "2,5 Kg"
+              ],
+              "price": "R$ 295,00"
+            },
+            {
+              "label": "20/30 Pessoas",
+              "details": [
+                "25cm de Diâmetro",
+                "4,0 Kg"
+              ],
+              "price": "R$ 395,00"
+            },
+            {
+              "label": "30/40 Pessoas",
+              "details": [
+                "30cm de Diâmetro",
+                "5,5 Kg"
+              ],
+              "price": "R$ 495,00"
+            }
+          ],
+          "notes": [
+            "Calcula-se de 125g a 150g por adulto/criança."
+          ]
+        },
+        {
+          "id": "sabores-por-kg",
+          "title": "Sabores por Kg",
+          "image": "/assets/images/Fotos/Bolo_Kg.png",
+          "available": true,
+          "visible": true,
+          "variants": [
+            {
+              "price": "R$ 85,00",
+              "details": [
+                "Ninho Trufado"
+              ]
+            },
+            {
+              "price": "R$ 95,00",
+              "details": [
+                "Mousse de Chocolate",
+                "Brigadeiro",
+                "Prestígio",
+                "Beijinho",
+                "Menta"
+              ]
+            },
+            {
+              "price": "R$ 98,00",
+              "details": [
+                "Ninho Trufado com Abacaxi",
+                "Nozes",
+                "Charge",
+                "Ferrero Rocher",
+                "Rafaello",
+                "Floresta Negra"
+              ]
+            },
+            {
+              "price": "R$ 115,00",
+              "details": [
+                "Ninho Trufado com Morango",
+                "Merengue de Morango",
+                "Mousse de Chocolate com Morango"
+              ]
+            }
+          ],
+          "notes": [
+            "Calcula-se de 125g a 150g por adulto/criança."
+          ]
+        },
+        {
+          "id": "docinhos",
+          "title": "Docinhos",
+          "image": "/assets/images/doces.jpeg",
+          "available": true,
+          "visible": true,
+          "variants": [
+            {
+              "label": "Docinhos 10g - Cento",
+              "price": "R$ 120,00"
+            },
+            {
+              "label": "Docinhos 17g - Cento",
+              "price": "R$ 220,00"
+            }
+          ],
+          "details": [
+            "Brigadeiro",
+            "Beijinho"
+          ],
+          "notes": [
+            "Mínimo de 100 unidades com até 2 sabores."
+          ]
+        },
+        {
+          "id": "salgadinhos",
+          "title": "Salgadinhos - Cento",
+          "image": "/assets/images/salgadinho.jpeg",
+          "available": true,
+          "visible": true,
+          "price": "R$ 93,00",
+          "details": [
+            "Coxinha de frango",
+            "Bolinha de queijo",
+            "Bolinho Presunto e queijo",
+            "Salsicha empanada",
+            "Risoles de carne",
+            "Risoles de Calabresa",
+            "Croquete",
+            "Kibe",
+            "Cheddar com bacon"
+          ],
+          "notes": [
+            "Mínimo de 100 unidades com até 4 sabores."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "KIT FESTA",
+      "layout": "kitfest",
+      "products": [
+        {
+          "id": "kit-festa",
+          "title": "Kit Festa",
+          "image": "/assets/images/Fotos/KitFesta.jpg",
+          "available": true,
+          "visible": true,
+          "variants": [
+            {
+              "label": "10 pessoas",
+              "details": [
+                "Bolo D20 ninho trufado 1,7kg",
+                "125 salgadinhos",
+                "50 docinhos sortidos"
+              ],
+              "price": "R$ 300,00*"
+            },
+            {
+              "label": "15 pessoas",
+              "details": [
+                "Bolo D20 ninho trufado 1,7kg",
+                "175 salgadinhos",
+                "75 docinhos sortidos"
+              ],
+              "price": "R$ 360,00*"
+            },
+            {
+              "label": "20 pessoas",
+              "details": [
+                "Bolo B4 ninho trufado 2,4kg",
+                "225 salgadinhos",
+                "100 docinhos sortidos"
+              ],
+              "price": "R$ 480,00*"
+            },
+            {
+              "label": "25 pessoas",
+              "details": [
+                "Bolo B5 ninho trufado 3,0kg",
+                "275 salgadinhos",
+                "125 docinhos sortidos"
+              ],
+              "price": "R$ 580,00*"
+            },
+            {
+              "label": "30 pessoas",
+              "details": [
+                "Bolo B5A ninho trufado 3,6kg",
+                "325 salgadinhos",
+                "150 docinhos sortidos"
+              ],
+              "price": "R$ 700,00*"
+            },
+            {
+              "label": "35 pessoas",
+              "details": [
+                "Bolo B6 ninho trufado 4,2kg",
+                "375 salgadinhos",
+                "175 docinhos sortidos"
+              ],
+              "price": "R$ 810,00*"
+            },
+            {
+              "label": "40 pessoas",
+              "details": [
+                "Bolo B6A ninho trufado 5,0kg",
+                "425 salgadinhos",
+                "200 docinhos sortidos"
+              ],
+              "price": "R$ 940,00*"
+            },
+            {
+              "label": "45 pessoas",
+              "details": [
+                "Bolo B6A ninho trufado 5,5kg",
+                "490 salgadinhos",
+                "225 docinhos sortidos"
+              ],
+              "price": "R$ 1.050,00*"
+            },
+            {
+              "label": "50 pessoas",
+              "details": [
+                "Bolo B7 ninho trufado 6,0kg",
+                "550 salgadinhos",
+                "250 docinhos sortidos"
+              ],
+              "price": "R$ 1.160,00*"
+            },
+            {
+              "label": "60 pessoas",
+              "details": [
+                "Bolo B7 ninho trufado 7,0kg",
+                "680 salgadinhos",
+                "300 docinhos sortidos"
+              ],
+              "price": "R$ 1.400,00*"
+            }
+          ],
+          "notes": [
+            "*Valor válido para pagamento em dinheiro ou Pix com bolo do sabor sugerido, para alteração de sabor, consulte valores. Para pagamentos com cartões de débito ou crédito em 1x ou parcelado em até 18 vezes, consulte valores. Pagamento de 50% na reserva e 50% na entrega."
+          ]
+        }
+      ]
+    }
+  ]
+}

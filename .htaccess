@@ -1,0 +1,57 @@
+DirectoryIndex index.html
+RewriteEngine On
+
+RewriteRule ^pages/?$ / [R=301,L]
+RewriteRule ^(tortasDoces|tortasSalgadas|kitFesta|panificacao|boloDaSemana|promocaoDaSemana|comoChegar|home)/$ /$1 [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+index\.html(?:[?\s]) [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+home\.html(?:[?\s]) [NC]
+RewriteRule ^home\.html$ /home [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+tortaDoce\.html(?:[?\s]) [NC]
+RewriteRule ^tortaDoce\.html$ /tortasDoces [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+tortaSalgada\.html(?:[?\s]) [NC]
+RewriteRule ^tortaSalgada\.html$ /tortasSalgadas [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+kitFesta\.html(?:[?\s]) [NC]
+RewriteRule ^kitFesta\.html$ /kitFesta [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+paes\.html(?:[?\s]) [NC]
+RewriteRule ^paes\.html$ /panificacao [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+boloSemana\.html(?:[?\s]) [NC]
+RewriteRule ^boloSemana\.html$ /boloDaSemana [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+promoSemana\.html(?:[?\s]) [NC]
+RewriteRule ^promoSemana\.html$ /promocaoDaSemana [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+como-chegar\.html(?:[?\s]) [NC]
+RewriteRule ^como-chegar\.html$ /comoChegar [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+pages/home\.html(?:[?\s]) [NC]
+RewriteRule ^pages/home\.html$ /home [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+pages/tortaDoce\.html(?:[?\s]) [NC]
+RewriteRule ^pages/tortaDoce\.html$ /tortasDoces [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+pages/tortaSalgada\.html(?:[?\s]) [NC]
+RewriteRule ^pages/tortaSalgada\.html$ /tortasSalgadas [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+pages/kitFesta\.html(?:[?\s]) [NC]
+RewriteRule ^pages/kitFesta\.html$ /kitFesta [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+pages/paes\.html(?:[?\s]) [NC]
+RewriteRule ^pages/paes\.html$ /panificacao [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+pages/boloSemana\.html(?:[?\s]) [NC]
+RewriteRule ^pages/boloSemana\.html$ /boloDaSemana [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+pages/promoSemana\.html(?:[?\s]) [NC]
+RewriteRule ^pages/promoSemana\.html$ /promocaoDaSemana [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+pages/como-chegar\.html(?:[?\s]) [NC]
+RewriteRule ^pages/como-chegar\.html$ /comoChegar [R=301,L]
+
+RewriteRule ^tortasDoces$ pages/tortaDoce.html [L]
+RewriteRule ^tortasSalgadas$ pages/tortaSalgada.html [L]
+RewriteRule ^kitFesta$ pages/kitFesta.html [L]
+RewriteRule ^panificacao$ pages/paes.html [L]
+RewriteRule ^boloDaSemana$ pages/boloSemana.html [L]
+RewriteRule ^promocaoDaSemana$ pages/promoSemana.html [L]
+RewriteRule ^comoChegar$ pages/como-chegar.html [L]
+RewriteRule ^home$ pages/home.html [L]
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Defina o pacote “ea-php82” como a linguagem padrão de programação “PHP”.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php82___lsphp .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
