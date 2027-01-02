@@ -20,6 +20,23 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\serve.ps1 -Por
 
 O servidor local reproduz as rotas limpas e redireciona endereços antigos com `.html`. Para encerrar, pressione `Ctrl+C` no terminal.
 
+## Editor visual do catálogo
+
+Para editar produtos em uma interface gráfica, abra `tools/catalog-editor/index.html` diretamente no Google Chrome ou Microsoft Edge. Não é necessário iniciar um servidor nem instalar dependências; a interface também funciona no Linux.
+O editor acompanha automaticamente a preferência de tema claro ou escuro do sistema operacional. Use o botão de lua/sol no cabeçalho para alternar manualmente; essa escolha vale até recarregar a página, quando o editor volta a acompanhar o sistema.
+
+1. Abra `tools/catalog-editor/index.html` no navegador.
+2. Selecione **Abrir pasta do site** e escolha a cópia local do repositório que contém `index.html`, `data/` e `assets/`.
+3. Autorize o navegador a ler e gravar nessa pasta.
+4. O editor procura os arquivos `data/catalogo-*.json` e mostra os catálogos encontrados em abas. Escolha uma aba e um produto; use a busca para encontrar produtos ou fotos, ou envie uma foto do computador. Fotos de produtos vão para `assets/images/Fotos/`.
+5. Arraste a alça de três linhas para reordenar produtos; a busca precisa estar limpa. Pelo teclado, foque a alça, pressione Enter ou Espaço, use as setas para mover e pressione Enter/Espaço para concluir ou Escape para cancelar.
+6. Clique em **Salvar alterações**. O catálogo atualizado será gravado no JSON correspondente, e a ordem escolhida será refletida no site. Fotos enviadas para avisos vão para `assets/images/`.
+7. Revise os arquivos alterados e faça commit normalmente com Git quando estiver pronto.
+
+Produtos existentes podem ser removidos pelo botão **Excluir produto**, que pede confirmação. A foto só é apagada da pasta `Fotos/` quando nenhum outro catálogo ou página pública do site a utiliza; imagens compartilhadas permanecem na biblioteca.
+
+É necessário escolher a pasta raiz do site uma vez por sessão: por segurança, o navegador não permite que uma página aberta localmente descubra ou altere arquivos irmãos sem autorização. Depois dessa autorização, não é necessário localizar pastas ou arquivos de catálogo individualmente. O editor trabalha apenas na pasta selecionada; não publica alterações nem envia dados pela rede. Seus arquivos-fonte estão em `tools/catalog-editor/`, fora da lista de publicação do `.cpanel.yml`. A interface depende da API de acesso a arquivos disponível em versões atuais do Chrome e Edge; outros navegadores podem não permitir a edição direta. A pasta escolhida deve ser uma cópia de trabalho do repositório com permissão de escrita.
+
 ## Páginas
 
 | URL | Conteúdo |
@@ -45,6 +62,8 @@ O servidor local reproduz as rotas limpas e redireciona endereços antigos com `
 │   ├── css/                # Estilos
 │   ├── js/                 # Navegação e renderização dos catálogos
 │   └── images/             # Imagens do site, incluindo Fotos/
+├── tools/
+│   └── catalog-editor/     # Editor visual local, não publicado
 ├── scripts/
 │   └── serve.ps1           # Servidor HTTP local para Windows
 ├── archive/                # Arquivos-fonte que não são publicados
