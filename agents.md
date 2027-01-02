@@ -17,7 +17,10 @@
 
 - Product data lives in the page-specific `data/catalogo-*.json` files. Do not duplicate catalog content in HTML or JavaScript.
 - The local visual editor lives in `tools/catalog-editor/`. Keep it outside the deployment configuration and make it edit the existing page-specific JSON files rather than introducing another catalog source.
-- The editor is opened directly from disk and must work on Windows and Linux in supported browsers. It must request user-selected repository access and must not send local catalog or image data over the network.
+- The editor supports direct, user-authorized editing from disk and an optional, manually started LAN server. Keep the browser interface cross-platform and the editing server outside deployment.
+- The LAN server must remain off by default, use a fresh random access code per run, reject non-private clients and cross-origin writes, and restrict writes to existing catalog JSON and files under `assets/images/`. It may serve only the public site's allowlisted routes, catalog JSON, and CSS/JS/image assets for a local read-only preview; never expose other repository files. Do not add CORS or expose it to the public internet.
+- In LAN editor mode, show a preview control for the selected catalog's public route. Require saving before opening it; serve preview files from the same working tree with caching disabled and refresh open preview tabs in that browser when a catalog is saved. Keep preview-only scripts under `tools/catalog-editor/`, outside deployment.
+- The direct-from-disk mode must not send catalog or image data over the network. The LAN mode may transfer them only while the owner has explicitly started the server and authenticated with its one-run code.
 - After the owner selects the repository root, discover available `data/catalogo-*.json` files automatically and show them as accessible tabs; never ask the owner to locate catalog folders or files individually.
 - Keep editor fields and validation aligned with `assets/js/catalog-renderer.js`; preserve existing optional and unknown catalog fields when editing.
 - Every product must have a unique `id`, `title`, `image`, and boolean `available` and `visible` values.
@@ -43,7 +46,7 @@
 - When both `previousPrice` and `price` are present, display the previous price smaller, softly red, and struck through above the larger, emphasized current price.
 - In the local editor, keep a product photo preview directly below its selector.
 - `assets/js/catalog-renderer.js` is the shared JSON renderer. Keep catalog validation and visible error handling; do not silently fall back to stale product markup.
-- Avoid adding dependencies or a server-side component. The published site must remain static.
+- Avoid runtime dependencies. A local editing server is allowed only under `tools/catalog-editor/`; the published site must remain static and must not include this server.
 
 ## URLs and publishing
 

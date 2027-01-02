@@ -22,20 +22,39 @@ O servidor local reproduz as rotas limpas e redireciona endereços antigos com `
 
 ## Editor visual do catálogo
 
-Para editar produtos em uma interface gráfica, abra `tools/catalog-editor/index.html` diretamente no Google Chrome ou Microsoft Edge. Não é necessário iniciar um servidor nem instalar dependências; a interface também funciona no Linux.
-O editor acompanha automaticamente a preferência de tema claro ou escuro do sistema operacional. Use o botão de lua/sol no cabeçalho para alternar manualmente; essa escolha vale até recarregar a página, quando o editor volta a acompanhar o sistema.
+O editor acompanha automaticamente o tema do sistema. Use o botão de lua/sol no cabeçalho para alternar manualmente; a escolha manual vale até recarregar a página.
 
-1. Abra `tools/catalog-editor/index.html` no navegador.
-2. Selecione **Abrir pasta do site** e escolha a cópia local do repositório que contém `index.html`, `data/` e `assets/`.
-3. Autorize o navegador a ler e gravar nessa pasta.
-4. O editor procura os arquivos `data/catalogo-*.json` e mostra os catálogos encontrados em abas. Escolha uma aba e um produto; use a busca para encontrar produtos ou fotos, ou envie uma foto do computador. Fotos de produtos vão para `assets/images/Fotos/`.
-5. Arraste a alça de três linhas para reordenar produtos; a busca precisa estar limpa. Pelo teclado, foque a alça, pressione Enter ou Espaço, use as setas para mover e pressione Enter/Espaço para concluir ou Escape para cancelar.
-6. Clique em **Salvar alterações**. O catálogo atualizado será gravado no JSON correspondente, e a ordem escolhida será refletida no site. Fotos enviadas para avisos vão para `assets/images/`.
-7. Revise os arquivos alterados e faça commit normalmente com Git quando estiver pronto.
+### Editar neste computador
 
-Produtos existentes podem ser removidos pelo botão **Excluir produto**, que pede confirmação. A foto só é apagada da pasta `Fotos/` quando nenhum outro catálogo ou página pública do site a utiliza; imagens compartilhadas permanecem na biblioteca.
+1. Abra `tools/catalog-editor/index.html` no Google Chrome ou Microsoft Edge.
+2. Selecione **Abrir pasta do site**, escolha a cópia local do repositório e autorize o acesso.
+3. O editor encontra os catálogos automaticamente. Escolha uma aba e um produto; use as buscas, envie fotos, edite e salve.
 
-É necessário escolher a pasta raiz do site uma vez por sessão: por segurança, o navegador não permite que uma página aberta localmente descubra ou altere arquivos irmãos sem autorização. Depois dessa autorização, não é necessário localizar pastas ou arquivos de catálogo individualmente. O editor trabalha apenas na pasta selecionada; não publica alterações nem envia dados pela rede. Seus arquivos-fonte estão em `tools/catalog-editor/`, fora da lista de publicação do `.cpanel.yml`. A interface depende da API de acesso a arquivos disponível em versões atuais do Chrome e Edge; outros navegadores podem não permitir a edição direta. A pasta escolhida deve ser uma cópia de trabalho do repositório com permissão de escrita.
+### Editar por outro dispositivo da rede local
+
+Inicie o servidor apenas durante a edição. Ele acessa a cópia do repositório onde está instalado, serve o editor, a prévia local do site e os endpoints necessários, e encerra ao fechar o terminal com `Ctrl+C`.
+
+No Windows, abra o PowerShell na pasta do repositório e execute:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\catalog-editor\start-server.ps1
+```
+
+No Linux com PowerShell 7 (`pwsh`), execute:
+
+```sh
+sh ./tools/catalog-editor/start-server.sh
+```
+
+O terminal mostra os endereços da rede local e um código de acesso temporário. No outro dispositivo, conectado à mesma rede confiável, abra um dos endereços, toque em **Conectar ao computador** e informe o código. Não feche o terminal enquanto estiver editando. Se o firewall perguntar, permita o acesso apenas em redes privadas. O servidor não inicia automaticamente e o código muda a cada execução.
+
+Depois de conectar, use **Ver site** para abrir a página correspondente ao catálogo selecionado em outra aba. Salve as alterações antes da prévia; cada abertura lê os arquivos atuais do computador e as abas de prévia no mesmo dispositivo e navegador são atualizadas automaticamente quando um catálogo é salvo.
+
+O modo de rede usa HTTP sem criptografia: use somente em uma rede local confiável, nunca configure encaminhamento de porta para a internet e desligue o servidor ao terminar. O código restringe o acesso, mas não substitui criptografia.
+
+Arraste a alça de três linhas para reordenar produtos; a busca precisa estar limpa. Pelo teclado, foque a alça, pressione Enter ou Espaço, use as setas para mover e pressione Enter/Espaço para concluir ou Escape para cancelar. Fotos de produtos são copiadas para `assets/images/Fotos/`; imagens de avisos vão para `assets/images/`. A exclusão pede confirmação e só remove uma foto quando nenhum catálogo ou arquivo público ainda a referencia.
+
+O editor e o servidor local ficam em `tools/catalog-editor/`, fora da lista de publicação do `.cpanel.yml`. O site publicado continua estático; o servidor de edição é iniciado manualmente e nunca é publicado.
 
 ## Páginas
 
@@ -63,7 +82,10 @@ Produtos existentes podem ser removidos pelo botão **Excluir produto**, que ped
 │   ├── js/                 # Navegação e renderização dos catálogos
 │   └── images/             # Imagens do site, incluindo Fotos/
 ├── tools/
-│   └── catalog-editor/     # Editor visual local, não publicado
+│   └── catalog-editor/     # Editor visual e servidor local, não publicados
+│       ├── server.ps1      # API local temporária para edição pela rede
+│       ├── start-server.ps1
+│       └── start-server.sh
 ├── scripts/
 │   └── serve.ps1           # Servidor HTTP local para Windows
 ├── archive/                # Arquivos-fonte que não são publicados
