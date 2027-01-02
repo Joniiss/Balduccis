@@ -16,6 +16,10 @@
 ## Product catalog
 
 - Product data lives in the page-specific `data/catalogo-*.json` files. Do not duplicate catalog content in HTML or JavaScript.
+- The local visual editor lives in `tools/catalog-editor/`. Keep it outside the deployment configuration and make it edit the existing page-specific JSON files rather than introducing another catalog source.
+- The editor is opened directly from disk and must work on Windows and Linux in supported browsers. It must request user-selected repository access and must not send local catalog or image data over the network.
+- After the owner selects the repository root, discover available `data/catalogo-*.json` files automatically and show them as accessible tabs; never ask the owner to locate catalog folders or files individually.
+- Keep editor fields and validation aligned with `assets/js/catalog-renderer.js`; preserve existing optional and unknown catalog fields when editing.
 - Every product must have a unique `id`, `title`, `image`, and boolean `available` and `visible` values.
 - `visible` and `available` are independent:
   - `visible: false` keeps the product in its JSON file but omits it from the website.
@@ -24,14 +28,20 @@
 - A variant can have a `label`, `details`, and `price`. Keep package sizes, quantities, flavor lists, conditions, and other notes with the relevant product or variant.
 - Store plain text in JSON, not HTML. The renderer uses `textContent`; do not insert catalog values as markup.
 - Store public images in `assets/images/` and match their spelling and capitalization exactly. The cPanel host may use a case-sensitive filesystem.
+- Product images uploaded through the local editor must be copied into `assets/images/Fotos/`; notice images remain in `assets/images/`. Keep references rooted at `/assets/images/` and never place editor-only data or code in deployed paths.
+- Deleting a product through the editor requires confirmation. Remove its catalog entry and delete its photo file only when no product, notice, or public page still references it; keep shared files.
+- Product order is the order of entries in each section's `products` array. Keep the editor's touch-friendly drag handle in sync with that array when saved so the website displays the same order. Preserve keyboard access on the handle: Enter/Space starts or completes reordering, arrow keys move the product, and Escape cancels.
 - Seasonal notices are also stored in their page's catalog JSON.
 - To add a product, update only the appropriate JSON file and verify its image path, status, and rendered text.
 
 ## Design and implementation
 
-- Reuse `assets/css/style.css` design tokens and existing responsive patterns; do not introduce a dark theme.
+- Reuse `assets/css/style.css` design tokens and existing responsive patterns for the public site; do not introduce a dark theme there without owner approval.
+- The local catalog editor follows the operating system's light/dark preference through `prefers-color-scheme` and supports a manual, page-session override; keep both behaviors scoped to `tools/catalog-editor/`.
 - Use semantic HTML, accessible labels, keyboard-operable controls, and sufficient touch targets.
 - Keep product cards readable on small screens and preserve the full-photo unavailable overlay.
+- When both `previousPrice` and `price` are present, display the previous price smaller, softly red, and struck through above the larger, emphasized current price.
+- In the local editor, keep a product photo preview directly below its selector.
 - `assets/js/catalog-renderer.js` is the shared JSON renderer. Keep catalog validation and visible error handling; do not silently fall back to stale product markup.
 - Avoid adding dependencies or a server-side component. The published site must remain static.
 
@@ -49,6 +59,13 @@
 - Verify JSON syntax, required product fields, product and variant counts, image paths, visible/hidden behavior, and available/unavailable behavior.
 - Test each catalog page over HTTP, including mobile layout, images, clean routes, and old `.html` redirects.
 - Report validation failures explicitly. Do not claim deployment behavior has been verified without testing the hosted site.
+
+## Approval and delivery
+
+- Implement and validate requested changes locally, then summarize the result and wait for the owner's explicit approval before committing, pushing, creating a pull request, or updating an existing pull request.
+- A request to implement or test a change is not approval to publish it. Do not treat an earlier approval as approval for unrelated or additional changes.
+- After approval, use the existing branch and pull request when they apply. Do not merge a pull request unless the owner explicitly asks.
+- If the owner requests changes to a commit that is already part of a branch or pull request, fold the changes into that commit with a fixup and autosquash instead of adding a separate commit. Update the same branch and pull request only after approval; use `--force-with-lease` when the rewritten history requires it.
 
 ## Commit messages
 
