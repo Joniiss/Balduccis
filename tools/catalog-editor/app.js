@@ -1,19 +1,23 @@
 "use strict";
 
 const CATALOG_DEFINITIONS = [
-    { id: "tortas-doces", file: "catalogo-tortas-doces.json", title: "Tortas doces", icon: "✿" },
-    { id: "tortas-salgadas", file: "catalogo-tortas-salgadas.json", title: "Tortas salgadas", icon: "◒" },
-    { id: "kit-festa", file: "catalogo-kit-festa.json", title: "Bolos, salgados e doces", icon: "✦" },
-    { id: "panificacao", file: "catalogo-panificacao.json", title: "Panificação", icon: "♨" },
-    { id: "bolo-semana", file: "catalogo-bolo-semana.json", title: "Bolo da semana", icon: "◉" },
-    { id: "promocao-semana", file: "catalogo-promocao-semana.json", title: "Promoção da semana", icon: "％" }
+    { id: "tortas-doces", file: "catalogo-tortas-doces.json", title: "Tortas doces", icon: "✿", previewPath: "/tortasDoces" },
+    { id: "tortas-salgadas", file: "catalogo-tortas-salgadas.json", title: "Tortas salgadas", icon: "◒", previewPath: "/tortasSalgadas" },
+    { id: "kit-festa", file: "catalogo-kit-festa.json", title: "Bolos, salgados e doces", icon: "✦", previewPath: "/kitFesta" },
+    { id: "panificacao", file: "catalogo-panificacao.json", title: "Panificação", icon: "♨", previewPath: "/panificacao" },
+    { id: "bolo-semana", file: "catalogo-bolo-semana.json", title: "Bolo da semana", icon: "◉", previewPath: "/boloDaSemana" },
+    { id: "promocao-semana", file: "catalogo-promocao-semana.json", title: "Promoção da semana", icon: "％", previewPath: "/promocaoDaSemana" }
 ];
 
 const IMAGE_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"]);
 const OPTIONAL_PRODUCT_FIELDS = ["imageAlt", "description", "price", "previousPrice", "details", "notes", "variants"];
 const OPTIONAL_NOTICE_FIELDS = ["imageAlt", "description"];
+const SERVER_MODE = new URLSearchParams(window.location.search).get("server") === "1";
 const state = {
     rootHandle: null,
+    serverMode: SERVER_MODE,
+    serverConnected: false,
+    serverToken: null,
     catalogs: new Map(),
     catalogOptions: [],
     images: [],
@@ -38,6 +42,9 @@ const state = {
 const elements = {
     chooseFolder: document.querySelector("#choose-folder"),
     chooseFolderEmpty: document.querySelector("#choose-folder-empty"),
+    previewSite: document.querySelector("#preview-site"),
+    serverAccess: document.querySelector("#server-access"),
+    serverAccessCode: document.querySelector("#server-access-code"),
     saveCatalog: document.querySelector("#save-catalog"),
     themeToggle: document.querySelector("#theme-toggle"),
     themeColor: document.querySelector("#theme-color"),
@@ -95,6 +102,46 @@ function showMessage(message, kind = "success") {
 function setConnectionStatus(message, status = "") {
     elements.connectionStatus.textContent = message;
     elements.connectionStatus.dataset.state = status;
+}
+
+function hasRepositoryAccess() {
+    return state.serverMode ? state.serverConnected : Boolean(state.rootHandle);
+}
+
+function updatePreviewButton() {
+    const connected = state.serverMode && state.serverConnected;
+    const currentCatalog = state.catalogOptions.find((option) => option.id === state.currentCatalogId);
+    const disabled = !connected || state.dirty || state.saving;
+    elements.previewSite.hidden = !connected;
+    elements.previewSite.href = currentCatalog?.previewPath || "/?preview=site";
+    elements.previewSite.setAttribute("aria-disabled", String(disabled));
+    elements.previewSite.tabIndex = disabled ? -1 : 0;
+    elements.previewSite.title = state.dirty
+        ? "Salve as alterações antes de abrir a prévia."
+        : "Abrir a página atual do site local em uma nova aba.";
+}
+
+async function serverRequest(path, options = {}) {
+    if (!state.serverToken) {
+        throw new Error("Conecte-se ao servidor local antes de editar.");
+    }
+
+    const headers = new Headers(options.headers || {});
+    headers.set("Authorization", `Bearer ${state.serverToken}`);
+    const response = await fetch(path, { ...options, headers, cache: "no-store" });
+    if (response.status === 401) {
+        state.serverToken = null;
+        state.serverConnected = false;
+        elements.chooseFolder.textContent = "Reconectar";
+        setConnectionStatus("Reconecte-se ao computador", "error");
+        updateSaveControls();
+        throw new Error("Código de acesso inválido ou servidor reiniciado. Conecte-se novamente.");
+    }
+    if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || `O servidor respondeu com HTTP ${response.status}.`);
+    }
+    return response;
 }
 
 function applyTheme(theme) {
@@ -270,6 +317,19 @@ async function directoryReferencesImage(directory, imageName) {
 }
 
 async function removeUnusedProductImage(imagePath) {
+    if (state.serverMode) {
+        const response = await serverRequest(`/api/image?path=${encodeURIComponent(imagePath)}`, { method: "DELETE" });
+        const result = await response.json();
+        if (result.status === "deleted") {
+            const objectUrl = state.objectUrls.get(imagePath);
+            if (objectUrl) {
+                URL.revokeObjectURL(objectUrl);
+                state.objectUrls.delete(imagePath);
+            }
+            state.images = state.images.filter((image) => image.path !== imagePath);
+        }
+        return result.status;
+    }
     if (isImageReferenced(imagePath) || await isImageReferencedInSiteFiles(imagePath)) {
         return "shared";
     }
@@ -301,8 +361,14 @@ async function imageObjectUrl(imagePath) {
     if (state.objectUrls.has(imagePath)) {
         return state.objectUrls.get(imagePath);
     }
-    const handle = await getImageHandle(imagePath);
-    const file = await handle.getFile();
+    let file;
+    if (state.serverMode) {
+        const response = await serverRequest(`/api/image?path=${encodeURIComponent(imagePath)}`);
+        file = await response.blob();
+    } else {
+        const handle = await getImageHandle(imagePath);
+        file = await handle.getFile();
+    }
     const objectUrl = URL.createObjectURL(file);
     state.objectUrls.set(imagePath, objectUrl);
     return objectUrl;
@@ -332,6 +398,24 @@ async function collectImages(directory, prefix = "") {
 }
 
 async function chooseRepositoryFolder() {
+    if (state.serverMode) {
+        if (state.serverConnected) {
+            showMessage("O editor já está conectado ao computador.");
+            return;
+        }
+        if (state.catalogOptions.length > 0) {
+            if (!await confirmDiscardIfDirty()) {
+                return;
+            }
+            elements.catalogLayout.hidden = true;
+            elements.pageNotePanel.hidden = true;
+            elements.noticeEditor.hidden = true;
+            elements.emptyState.hidden = false;
+        }
+        elements.serverAccessCode.focus();
+        elements.serverAccessCode.scrollIntoView({ block: "center", behavior: "smooth" });
+        return;
+    }
     if (!supportsLocalEditing()) {
         showMessage("Abra esta interface em uma versão recente do Google Chrome ou Microsoft Edge.", "error");
         return;
@@ -375,6 +459,89 @@ async function chooseRepositoryFolder() {
     }
 }
 
+async function connectToServer() {
+    const token = elements.serverAccessCode.value.trim();
+    if (!token) {
+        elements.serverAccessCode.focus();
+        return;
+    }
+    state.serverToken = token.trim();
+    elements.serverAccessCode.value = "";
+    try {
+        const fileNames = await (await serverRequest("/api/catalogs")).json();
+        const images = await (await serverRequest("/api/images")).json();
+        const catalogs = new Map();
+        const options = [];
+        for (const fileName of fileNames) {
+            const response = await serverRequest(`/api/catalog?file=${encodeURIComponent(fileName)}`);
+            const catalog = JSON.parse(await response.text());
+            validateCatalog(catalog, images);
+            addCatalogEntry(catalogs, options, fileName, catalog);
+        }
+        if (options.length === 0) {
+            throw new Error("Nenhum arquivo catalogo-*.json foi encontrado em data/.");
+        }
+
+        sortCatalogOptions(options);
+        state.rootHandle = null;
+        state.serverConnected = true;
+        state.catalogs = catalogs;
+        state.catalogOptions = options;
+        state.images = images.sort((a, b) => a.relativePath.localeCompare(b.relativePath, "pt-BR", { sensitivity: "base" }));
+        state.currentCatalogId = options[0].id;
+        state.currentSectionIndex = 0;
+        state.currentProductId = null;
+        state.draft = null;
+        state.noticeDraft = null;
+        state.pageNoteDraft = null;
+        state.addingProduct = false;
+        state.dirty = false;
+        state.productOrderDraft = null;
+        state.keyboardProductDrag = null;
+        releaseObjectUrls();
+        elements.emptyState.hidden = true;
+        elements.chooseFolder.textContent = "Conectado";
+        setConnectionStatus("Conectado a este computador", "connected");
+        renderNavigation();
+        renderCurrentCatalog();
+        showMessage("Catálogos carregados do computador que está executando o servidor.");
+    } catch (error) {
+        state.serverToken = null;
+        state.serverConnected = false;
+        showMessage(`Não foi possível conectar ao servidor local: ${error.message}`, "error");
+        elements.serverAccessCode.focus();
+    }
+}
+
+function addCatalogEntry(catalogs, options, fileName, catalog) {
+    const stem = fileName.slice("catalogo-".length, -".json".length);
+    const definition = CATALOG_DEFINITIONS.find((item) => item.file === fileName);
+    const id = definition?.id || slugify(stem);
+    if (catalogs.has(id)) {
+        throw new Error(`Mais de um arquivo de catálogo corresponde ao ID “${id}”.`);
+    }
+    const title = definition?.title || stem.split(/[-_]+/).map((word) => (
+        word.charAt(0).toLocaleUpperCase("pt-BR") + word.slice(1)
+    )).join(" ");
+    catalogs.set(id, catalog);
+    options.push({
+        id,
+        file: fileName,
+        title,
+        icon: definition?.icon || "✦",
+        previewPath: definition?.previewPath || "/?preview=site"
+    });
+}
+
+function sortCatalogOptions(options) {
+    const knownOrder = new Map(CATALOG_DEFINITIONS.map((item, index) => [item.file, index]));
+    options.sort((a, b) => {
+        const orderA = knownOrder.get(a.file) ?? Number.MAX_SAFE_INTEGER;
+        const orderB = knownOrder.get(b.file) ?? Number.MAX_SAFE_INTEGER;
+        return orderA - orderB || a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" });
+    });
+}
+
 async function readCatalogsFrom(dataDirectory) {
     const catalogs = new Map();
     const options = [];
@@ -383,37 +550,16 @@ async function readCatalogsFrom(dataDirectory) {
         if (fileHandle.kind !== "file" || !/^catalogo-.+\.json$/i.test(fileName)) {
             continue;
         }
-        const definition = CATALOG_DEFINITIONS.find((item) => item.file === fileName);
-        const stem = fileName.slice("catalogo-".length, -".json".length);
-        const id = definition?.id || slugify(stem);
         const file = await fileHandle.getFile();
         const catalog = JSON.parse(await file.text());
-        if (catalogs.has(id)) {
-            throw new Error(`Mais de um arquivo de catálogo corresponde ao ID “${id}”.`);
-        }
-
-        const title = definition?.title || stem.split(/[-_]+/).map((word) => (
-            word.charAt(0).toLocaleUpperCase("pt-BR") + word.slice(1)
-        )).join(" ");
-        catalogs.set(id, catalog);
-        options.push({
-            id,
-            file: fileName,
-            title,
-            icon: definition?.icon || "✦"
-        });
+        addCatalogEntry(catalogs, options, fileName, catalog);
     }
 
     if (options.length === 0) {
         throw new Error("Nenhum arquivo catalogo-*.json foi encontrado em data/.");
     }
 
-    const knownOrder = new Map(CATALOG_DEFINITIONS.map((item, index) => [item.file, index]));
-    options.sort((a, b) => {
-        const orderA = knownOrder.get(a.file) ?? Number.MAX_SAFE_INTEGER;
-        const orderB = knownOrder.get(b.file) ?? Number.MAX_SAFE_INTEGER;
-        return orderA - orderB || a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" });
-    });
+    sortCatalogOptions(options);
 
     return { catalogs, options };
 }
@@ -470,6 +616,7 @@ function renderNavigation() {
     } else {
         elements.catalogPanel.removeAttribute("aria-labelledby");
     }
+    updatePreviewButton();
 }
 
 async function changeCatalog(catalogId) {
@@ -515,7 +662,8 @@ function setDirty(dirty = true) {
 }
 
 function updateSaveControls() {
-    elements.saveCatalog.disabled = state.saving || !state.rootHandle || !state.dirty;
+    elements.saveCatalog.disabled = state.saving || !hasRepositoryAccess() || !state.dirty;
+    updatePreviewButton();
     const submitButton = elements.editorPanel.querySelector("#product-form button[type='submit'], #notice-form button[type='submit']");
     if (submitButton) {
         submitButton.disabled = state.saving;
@@ -537,7 +685,7 @@ function updateUnsavedLabel() {
 }
 
 function renderCurrentCatalog() {
-    if (!state.rootHandle) {
+    if (!hasRepositoryAccess()) {
         return;
     }
 
@@ -912,7 +1060,7 @@ function renderProductList() {
     const filtered = products.filter((product) => `${product.title} ${product.id}`.toLocaleLowerCase("pt-BR").includes(query));
     elements.productCount.textContent = `${products.length} ${products.length === 1 ? "produto" : "produtos"}`;
     elements.productList.replaceChildren();
-    elements.addProduct.disabled = !state.rootHandle;
+    elements.addProduct.disabled = !hasRepositoryAccess();
 
     if (filtered.length === 0) {
         const empty = document.createElement("p");
@@ -1287,7 +1435,7 @@ function chooseImage(imagePath) {
 }
 
 async function uploadImage(file) {
-    if (!file || !state.rootHandle) {
+    if (!file || !hasRepositoryAccess()) {
         return;
     }
     const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase() : "";
@@ -1300,43 +1448,62 @@ async function uploadImage(file) {
         return;
     }
     try {
-        const assets = await state.rootHandle.getDirectoryHandle("assets");
-        const imagesDirectory = await assets.getDirectoryHandle("images");
         const isProductUpload = elements.noticeEditor.hidden;
-        const targetDirectory = isProductUpload
-            ? await imagesDirectory.getDirectoryHandle("Fotos", { create: true })
-            : imagesDirectory;
         const baseName = file.name.slice(0, file.name.lastIndexOf("."));
         const safeName = `${slugify(baseName)}${extension}`;
-        let candidate = safeName;
-        let suffix = 2;
-        while (true) {
-            try {
-                await targetDirectory.getFileHandle(candidate);
-                candidate = `${slugify(baseName)}-${suffix}${extension}`;
-                suffix += 1;
-            } catch (error) {
-                if (error.name !== "NotFoundError") {
-                    throw error;
+        let image;
+        if (state.serverMode) {
+            const folder = isProductUpload ? "Fotos" : "";
+            const response = await serverRequest(
+                `/api/image?folder=${encodeURIComponent(folder)}&name=${encodeURIComponent(safeName)}`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": file.type || "application/octet-stream" },
+                    body: file
                 }
-                break;
+            );
+            image = await response.json();
+            state.objectUrls.set(image.path, URL.createObjectURL(file));
+        } else {
+            const assets = await state.rootHandle.getDirectoryHandle("assets");
+            const imagesDirectory = await assets.getDirectoryHandle("images");
+            const targetDirectory = isProductUpload
+                ? await imagesDirectory.getDirectoryHandle("Fotos", { create: true })
+                : imagesDirectory;
+            let candidate = safeName;
+            let suffix = 2;
+            while (true) {
+                try {
+                    await targetDirectory.getFileHandle(candidate);
+                    candidate = `${slugify(baseName)}-${suffix}${extension}`;
+                    suffix += 1;
+                } catch (error) {
+                    if (error.name !== "NotFoundError") {
+                        throw error;
+                    }
+                    break;
+                }
             }
+            const imageHandle = await targetDirectory.getFileHandle(candidate, { create: true });
+            const writable = await imageHandle.createWritable();
+            await writable.write(file);
+            await writable.close();
+            const relativeDirectory = isProductUpload ? "Fotos/" : "";
+            const imagePath = `/assets/images/${relativeDirectory}${candidate}`;
+            state.objectUrls.set(imagePath, URL.createObjectURL(await imageHandle.getFile()));
+            image = {
+                path: imagePath,
+                name: candidate,
+                relativePath: `${relativeDirectory}${candidate}`,
+                handle: imageHandle
+            };
         }
-        const imageHandle = await targetDirectory.getFileHandle(candidate, { create: true });
-        const writable = await imageHandle.createWritable();
-        await writable.write(file);
-        await writable.close();
-        const relativeDirectory = isProductUpload ? "Fotos/" : "";
-        const imagePath = `/assets/images/${relativeDirectory}${candidate}`;
-        state.objectUrls.delete(imagePath);
-        const storedFile = await imageHandle.getFile();
-        state.objectUrls.set(imagePath, URL.createObjectURL(storedFile));
-        state.images.push({ path: imagePath, name: candidate, relativePath: `${relativeDirectory}${candidate}`, handle: imageHandle });
+        state.images.push(image);
         state.images.sort((a, b) => a.relativePath.localeCompare(b.relativePath, "pt-BR", { sensitivity: "base" }));
-        elements.imageSearch.value = candidate;
+        elements.imageSearch.value = image.name;
         await renderImageLibrary();
-        chooseImage(imagePath);
-        showMessage(`Foto copiada para assets/images/${relativeDirectory}${candidate}.`);
+        chooseImage(image.path);
+        showMessage(`Foto copiada para assets/images/${image.relativePath}.`);
     } catch (error) {
         showMessage(`Não foi possível copiar a foto: ${error.message}`, "error");
     }
@@ -1424,7 +1591,7 @@ async function updateNoticePreview(imagePath) {
     }
 }
 
-function validateCatalog(catalog) {
+function validateCatalog(catalog, availableImages = state.images) {
     if (!catalog || typeof catalog !== "object" || Array.isArray(catalog)) {
         throw new Error("O conteúdo do catálogo precisa ser um objeto JSON.");
     }
@@ -1435,7 +1602,7 @@ function validateCatalog(catalog) {
         if (!validText(catalog.notice.title) || !validText(catalog.notice.image)) {
             throw new Error("Preencha o título e a imagem do aviso.");
         }
-        validateImageReference(catalog.notice.image);
+        validateImageReference(catalog.notice.image, availableImages);
         validateTextList(catalog.notice.description, "descrição do aviso");
         if (catalog.notice.imageAlt !== undefined && typeof catalog.notice.imageAlt !== "string") {
             throw new Error("O texto alternativo da imagem do aviso está inválido.");
@@ -1474,7 +1641,7 @@ function validateCatalog(catalog) {
             if (typeof product.available !== "boolean" || typeof product.visible !== "boolean") {
                 throw new Error(`Defina os dois status de “${label}”.`);
             }
-            validateImageReference(product.image);
+            validateImageReference(product.image, availableImages);
             if (product.imageAlt !== undefined && typeof product.imageAlt !== "string") {
                 throw new Error(`O texto alternativo da imagem de “${label}” está inválido.`);
             }
@@ -1515,12 +1682,12 @@ function validateTextList(value, label) {
     }
 }
 
-function validateImageReference(imagePath) {
+function validateImageReference(imagePath, availableImages = state.images) {
     const segments = imageRelativePath(imagePath);
     if (!segments) {
         throw new Error(`A imagem “${imagePath}” deve estar dentro de assets/images/.`);
     }
-    if (!state.images.some((image) => image.path === imagePath)) {
+    if (!availableImages.some((image) => image.path === imagePath)) {
         throw new Error(`A imagem “${imagePath}” não foi encontrada em assets/images/.`);
     }
 }
@@ -1569,6 +1736,14 @@ function createUpdatedCatalog() {
 }
 
 async function writeCatalogFile(fileName, catalog) {
+    if (state.serverMode) {
+        await serverRequest(`/api/catalog?file=${encodeURIComponent(fileName)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json; charset=utf-8" },
+            body: `${JSON.stringify(catalog, null, 2)}\n`
+        });
+        return;
+    }
     const dataDirectory = await state.rootHandle.getDirectoryHandle("data");
     const fileHandle = await dataDirectory.getFileHandle(fileName, { create: false });
     const writable = await fileHandle.createWritable();
@@ -1576,9 +1751,18 @@ async function writeCatalogFile(fileName, catalog) {
     await writable.close();
 }
 
+function notifyPreviewTabs() {
+    if (!state.serverMode) {
+        return;
+    }
+    const channel = new BroadcastChannel("balduccis-site-preview");
+    channel.postMessage("catalog-saved");
+    channel.close();
+}
+
 async function saveCurrentCatalog() {
-    if (!state.rootHandle || !state.currentCatalogId) {
-        showMessage("Abra primeiro a pasta do site.", "error");
+    if (!hasRepositoryAccess() || !state.currentCatalogId) {
+        showMessage(state.serverMode ? "Conecte-se ao servidor local." : "Abra primeiro a pasta do site.", "error");
         return;
     }
     if (state.saving) {
@@ -1604,6 +1788,7 @@ async function saveCurrentCatalog() {
         const updated = createUpdatedCatalog();
         const meta = catalogMeta();
         await writeCatalogFile(meta.file, updated);
+        notifyPreviewTabs();
         state.catalogs.set(meta.id, updated);
         state.productOrderDraft = null;
         if (state.draft && state.addingProduct) {
@@ -1633,7 +1818,7 @@ async function saveCurrentCatalog() {
 }
 
 async function deleteCurrentProduct() {
-    if (state.saving || state.addingProduct || !state.draft || !state.currentProductId || !state.rootHandle) {
+    if (state.saving || state.addingProduct || !state.draft || !state.currentProductId || !hasRepositoryAccess()) {
         return;
     }
     if (state.pageNoteDraft) {
@@ -1748,6 +1933,16 @@ function handleBeforeUnload(event) {
 function registerEvents() {
     elements.chooseFolder.addEventListener("click", chooseRepositoryFolder);
     elements.chooseFolderEmpty.addEventListener("click", chooseRepositoryFolder);
+    elements.previewSite.addEventListener("click", (event) => {
+        if (state.dirty || !state.serverConnected) {
+            event.preventDefault();
+            return;
+        }
+    });
+    elements.serverAccess.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await connectToServer();
+    });
     elements.saveCatalog.addEventListener("click", saveCurrentCatalog);
     elements.themeToggle.addEventListener("click", toggleTheme);
     elements.addProduct.addEventListener("click", addProduct);
@@ -1770,7 +1965,18 @@ function registerEvents() {
 function initialize() {
     initializeTheme();
     registerEvents();
-    if (!supportsLocalEditing()) {
+    if (state.serverMode) {
+        elements.currentPageTitle.textContent = "Conecte ao computador";
+        elements.currentPageDescription.textContent = "Digite o código exibido no terminal que iniciou o servidor local.";
+        elements.chooseFolder.textContent = "Conectar ao computador";
+        elements.chooseFolderEmpty.hidden = true;
+        elements.serverAccess.hidden = false;
+        elements.emptyState.querySelector("h3").textContent = "Conecte ao servidor local";
+        elements.emptyState.querySelector("p").textContent = "O catálogo será editado diretamente nos arquivos deste computador enquanto o servidor estiver ligado.";
+        elements.emptyState.querySelector("small").textContent = "Mantenha o terminal aberto e use apenas uma rede local confiável.";
+        document.querySelector(".brand").href = "/";
+        setConnectionStatus("Servidor local disponível");
+    } else if (!supportsLocalEditing()) {
         elements.currentPageTitle.textContent = "Navegador incompatível";
         elements.currentPageDescription.textContent = "Use uma versão recente do Google Chrome ou Microsoft Edge para permitir o acesso local aos arquivos.";
         showMessage("Este editor usa a API de acesso a arquivos do navegador. Abra-o no Chrome ou Edge.", "error");
