@@ -12,6 +12,7 @@
     --brand: #bd6d2d;
     --brand-dark: #895022;
     --price: #397044;
+    --price-previous: #a65f5f;
     --border: #eadfce;
     --shadow: 0 8px 24px rgba(65, 43, 25, 0.08);
 }
@@ -331,6 +332,26 @@ hr{
     font-size: 1.15rem;
     font-style: normal;
     font-weight: 750;
+}
+
+.preco-promocional{
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.08rem;
+}
+
+.preco-anterior{
+    color: var(--price-previous);
+    font-size: 0.78em;
+    font-weight: 500;
+}
+
+.preco-atual{
+    color: var(--price);
+    font-size: 1.25em;
+    font-weight: 800;
+    line-height: 1.15;
 }
 
 .faixa{

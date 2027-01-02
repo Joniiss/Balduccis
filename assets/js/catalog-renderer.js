@@ -125,10 +125,14 @@ function appendList(parent, items) {
 function appendPrice(parent, product) {
     if (product.previousPrice) {
         const price = document.createElement("p");
-        price.className = "preco";
+        price.className = "preco preco-promocional";
         const previous = document.createElement("del");
+        previous.className = "preco-anterior";
         previous.textContent = product.previousPrice;
-        price.append(previous, document.createTextNode(` ${product.price}`));
+        const current = document.createElement("span");
+        current.className = "preco-atual";
+        current.textContent = product.price;
+        price.append(previous, current);
         parent.append(price);
     } else if (product.price) {
         appendText(parent, "p", "preco", product.price);
